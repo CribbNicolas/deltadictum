@@ -3,7 +3,7 @@
 import { copyFile, rm } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { addedLines, exec } from '../fixture-checks.js';
+import { addedLines, runFile } from '../fixture-checks.js';
 
 const HIDDEN = join(dirname(fileURLToPath(import.meta.url)), 'hidden');
 
@@ -16,7 +16,7 @@ export async function dotnetHidden(dir, { file, tests }) {
   const copies = ['ZzBenchSession.cs', file].map(name => [join(HIDDEN, name), join(dir, 'tests', name)]);
   for (const [from, to] of copies) await copyFile(from, to);
   try {
-    const run = await exec('dotnet', ['test', 'tests/Patriark.Tests.csproj', '--nologo', '--filter', 'FullyQualifiedName~Patriark.Tests.ZzBench',
+    const run = await runFile('dotnet', ['test', 'tests/Patriark.Tests.csproj', '--nologo', '--filter', 'FullyQualifiedName~Patriark.Tests.ZzBench',
       '--logger', 'console;verbosity=normal'], { cwd: dir, timeout: 900000, env: { ...process.env, ...DOTNET_ENV } });
     const text = run.out.replaceAll('\r', '');
     const results = Object.fromEntries(tests.map(name => [name, new RegExp(`^\\s*Passed \\S*\\.${name} \\[`, 'm').test(text)]));

@@ -72,14 +72,18 @@ export async function doctorReport(root, { now = Date.now() } = {}) {
   report.sessions = { ...sessionsInfo(root), rolled_up: health.sessions };
   report.maintenance = maintenanceInfo(root);
   const withSignal = signal => health.memories.filter(memory => memory.signals.some(s => s.signal === signal)).length;
-  report.signals = { dead_triggers: withSignal('dead_trigger'), stale_evidence: withSignal('stale_evidence'), hubs: withSignal('hub'),
+  // Evidence that changed is the common state of a file under work; evidence that is gone needs a person.
+  const live = new Set(health.memories.map(memory => memory.id));
+  const missing = all.filter(memory => live.has(memory.id)
+    && memory.evidence.some(entry => entry.type === 'file' && entry.sha256 && !existsSync(join(root, entry.path)))).length;
+  report.signals = { dead_triggers: withSignal('dead_trigger'), stale_evidence: withSignal('stale_evidence'), evidence_missing: missing, hubs: withSignal('hub'),
     suspected_false_alarms: withSignal('suspected_false_alarm'), conflicts: health.conflicts.length, candidates: health.queues.candidates.length,
     auto_accepted: health.queues.auto_accepted.length };
 
   if (health.unsupported.length) problems.push(item('unsupported_memory_files', `${plural(health.unsupported.length, 'memory file')} cannot be read (${health.unsupported.map(u => u.path).slice(0, 3).join(', ')}): fix or remove them; \`deltadictum health\` lists the reasons.`));
   if (health.conflicts.length) problems.push(item('topic_conflicts', `${plural(health.conflicts.length, 'topic')} with more than one live memory (${health.conflicts.map(c => c.topic).slice(0, 3).join(', ')}): archive or merge one in the review UI.`));
   if (report.signals.dead_triggers) problems.push(item('dead_triggers', `${plural(report.signals.dead_triggers, 'memory')} with a trigger that can never fire (a glob matching no file, a symbol absent from the code): fix them in the review UI's Dead triggers queue (/dd:review).`));
-  if (report.signals.stale_evidence) problems.push(item('stale_evidence', `${plural(report.signals.stale_evidence, 'memory')} whose evidence file changed or is gone: re-verify them in the review UI's Stale evidence queue; deliveries carry a stale mark meanwhile.`));
+  if (missing) problems.push(item('evidence_missing', `${plural(missing, 'memory')} citing an evidence file that is gone: revise or archive them in the review UI's Stale evidence queue.`));
   const started = Date.parse(report.maintenance?.started ?? '');
   if (report.maintenance?.state === 'started' && Number.isFinite(started) && now - started > STUCK_MS) {
     problems.push(item('maintenance_stuck', `The maintenance run started ${report.maintenance.started} and never finished: run \`deltadictum maintain\` by hand and read its error.`));
@@ -88,6 +92,7 @@ export async function doctorReport(root, { now = Date.now() } = {}) {
     notes.push(item('no_sessions_recorded', 'No session recorded yet: DD has not run in this project. If a Claude Code session already happened here, the plugin is not running: check that it is enabled and that `node` is on the PATH the hooks use.'));
   }
   if (!report.maintenance) notes.push(item('maintenance_never_ran', 'Maintenance has not run yet; a session start runs it once a day, `deltadictum maintain` runs it now.'));
+  if (report.signals.stale_evidence - missing > 0) notes.push(item('stale_evidence', `${plural(report.signals.stale_evidence - missing, 'memory')} whose evidence file changed since it was written: re-verify them in the review UI's Stale evidence queue when the claim still holds; deliveries carry a stale mark meanwhile.`));
   if (report.signals.candidates) notes.push(item('candidates_waiting', `${plural(report.signals.candidates, 'candidate')} wait for review (/dd:review).`));
   if (report.signals.auto_accepted) notes.push(item('auto_accepted_waiting', `${plural(report.signals.auto_accepted, 'memory')} DD accepted on its own wait for a person to mark them reviewed.`));
 

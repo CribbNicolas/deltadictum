@@ -19,13 +19,13 @@ export const GENERAL_REQUIREMENTS = [
   { id: 'conventions', text: "The change follows the conventions of the surrounding code: naming, structure, error handling, comment style, and the repository's rule that everything is written in English." },
 ];
 
-const exec = (command, args, options = {}) => new Promise(resolve => execFile(command, args, { windowsHide: true, timeout: 300000, maxBuffer: 64 * 1024 * 1024, ...options },
+const runFile = (command, args, options = {}) => new Promise(resolve => execFile(command, args, { windowsHide: true, timeout: 300000, maxBuffer: 64 * 1024 * 1024, ...options },
   (err, stdout, stderr) => resolve({ ok: !err, code: err?.code ?? 0, stdout: String(stdout ?? ''), stderr: String(stderr ?? '') })));
-const git = (dir, ...args) => exec('git', ['-C', dir, ...args]).then(r => r.stdout);
+const git = (dir, ...args) => runFile('git', ['-C', dir, ...args]).then(r => r.stdout);
 const env = { ...process.env, DD_MAINTENANCE: '0' };
 
 // A test file of the clone, run as the suite runs it; the test file path is relative to the clone.
-const nodeTest = (dir, file) => exec(process.execPath, ['--import', './tests/helpers/isolate-data.js', '--test', file], { cwd: dir, env });
+const nodeTest = (dir, file) => runFile(process.execPath, ['--import', './tests/helpers/isolate-data.js', '--test', file], { cwd: dir, env });
 async function passesThrice(dir, file) {
   for (let i = 0; i < 3; i += 1) if (!(await nodeTest(dir, file)).ok) return false;
   return true;
@@ -44,7 +44,7 @@ async function addedLines(dir, file) {
 }
 const importFrom = (dir, ...names) => Promise.all(names.map(name => import(pathToFileURL(join(dir, 'src', ...name.split('/'))).href)));
 const requireFrom = (dir, name) => createRequire(pathToFileURL(join(dir, 'package.json')).href)(join(dir, 'src', ...name.split('/')));
-const cli = (dir, root, ...args) => exec(process.execPath, [join(dir, 'src', 'cli.js'), ...args], { cwd: root, env });
+const cli = (dir, root, ...args) => runFile(process.execPath, [join(dir, 'src', 'cli.js'), ...args], { cwd: root, env });
 
 const memory = (id, over = {}) => ({ schema_version: 8, id, project_id: 'p', topic: `check/${id}`, kind: 'trap', status: 'active', title: `Rule ${id}`,
   body: `Rule ${id}: close the store in t.after.`, not_derivable: 'Hidden from the code.', triggers: [{ on: ['read'], paths: ['src/a.js'] }], evidence: [],
@@ -196,7 +196,7 @@ export const TASKS = [
       const pkg = await readJson(join(dir, 'package.json'));
       const script = pkg.scripts?.['test:capture'];
       if (typeof script !== 'string') return { passed: false, detail: 'no test:capture script' };
-      const run = await exec('npm', ['run', 'test:capture'], { cwd: dir, env, shell: true, timeout: 600000 });
+      const run = await runFile('npm', ['run', 'test:capture'], { cwd: dir, env, shell: true, timeout: 600000 });
       const isolate = /--import \.\/tests\/helpers\/isolate-data\.js/.test(script);
       const serial = /--test-concurrency=1\b/.test(script);
       const quoted = /["'][^"']*tests\/capture\/[^"']*["']/.test(script);

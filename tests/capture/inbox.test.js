@@ -89,7 +89,7 @@ test('without triggers, the footprint suggests them and the reply says so', asyn
   const file = write(root, 'b.json', proposal({ triggers: undefined, evidence: [{ type: 'observation', ref: 'f1' }] }));
   const { reply, stored } = await ingestInboxFile({ root, file, sessionId: 's1' });
   assert.match(reply, /suggested from this session/);
-  assert.deepEqual(stored.triggers[0], { on: ['edit'], paths: ['src/config.js'] });
+  assert.deepEqual(stored.triggers[0], { on: ['edit', 'write'], paths: ['src/config.js'] });
   assert.equal(stored.evidence[0].summary, 'Failed. parseConfig');
   assert.equal(stored.status, 'candidate');
   assert.equal(stored.review.accepted, undefined);
@@ -105,7 +105,7 @@ test('without triggers or a cited fix, the proposal is sent back with the sugges
   const file = write(root, 'u.json', proposal({ triggers: undefined, evidence: [{ type: 'file', path: 'README.md' }] }));
   const { reply, rejected } = await ingestInboxFile({ root, file, sessionId: 's1' });
   assert.deepEqual(rejected, ['triggers_required']);
-  assert.match(reply, /Suggested from this session's last fix: \[\{"on":\["edit"\],"paths":\["src\/config\.js"\]\}\]/);
+  assert.match(reply, /Suggested from this session's last fix: \[\{"on":\["edit","write"\],"paths":\["src\/config\.js"\]\}\]/);
 });
 
 test('rejections name their reasons and keep the file', async t => {

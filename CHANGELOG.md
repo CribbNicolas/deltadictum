@@ -12,6 +12,14 @@ section here.
   too, so a save about a directory created in the same session was rejected as `dead_glob` or
   `dead_symbol`: most such rejections in five projects' telemetry named files committed shortly after.
   Ignored files stay absent.
+- Saving: the triggers DD suggests for a fix's files fire on `write` as well as `edit`, so a rewrite of the
+  file receives the memory too. The `save` skill names every event a clause may use and says when to add
+  `read` and a `prompt` clause with keywords: memories saved with `edit` alone never arrived when the files
+  were read or the subject was asked about.
+- `deltadictum doctor`: evidence that changed since a memory was written is a note, no longer a problem;
+  it is the common state of a file under work and made `doctor` exit 1 in every project in use. A memory
+  citing an evidence file that is gone is the problem (`evidence_missing`).
+- The commands no longer print Node's `ExperimentalWarning` for `node:sqlite`.
 - Package: `npm-shrinkwrap.json` is no longer published. DD has no dependency, so the file locked
   nothing, and a published shrinkwrap is reported by supply-chain scanners because it can override the
   installer's resolution. The repository keeps the same content as `package-lock.json`, which npm never

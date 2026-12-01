@@ -14,7 +14,10 @@ Fields: `topic` (two to four lowercase segments, `area/subject`), `kind` (`decis
 `failed_approach`, `fact` or `procedure`), `title`, `body` (what to do and why, naming the files, symbols,
 commands or values it is about; at most 1,500 characters), `not_derivable` (one line: why reading the
 code, tests and docs would not reveal this), `triggers` (clauses such as
-`{ "on": ["edit"], "paths": ["src/store/*.js"], "symbols": ["openStore"] }`) and `evidence`: a repository
+`{ "on": ["edit", "write"], "paths": ["src/store/*.js"], "symbols": ["openStore"] }`; `on` names every
+event at which the memory would change the work: `read`, `edit`, `write`, `search`, `run` or `prompt`.
+Add `read` when it must be known before a change to those files is planned, and a clause
+`{ "on": ["prompt", "search"], "keywords": ["..."] }` when a person is likely to ask about it) and `evidence`: a repository
 file `{ "type": "file", "path": "src/x.js" }`, an id DD gave you `{ "type": "observation", "ref": "e1a2b3c4" }`
 or `{ "type": "correction", "ref": "..." }`, or `{ "type": "note", "summary": "..." }`. Without triggers,
 DD uses the ones it suggested for the fix you cite. When the user asked to save it, add

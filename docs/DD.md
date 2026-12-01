@@ -114,7 +114,8 @@ corrected.
   rejections by reason) and the last deliveries. `recall` and `status` read the store. `deltadictum doctor`
   reports whether DD is working in the project (Node version, the opt-in, a readable config, the compiled
   index and its freshness, session files recorded, the last maintenance run, and the counts that need a
-  person: dead triggers, stale evidence, conflicts, candidates), as problems with a hint each or as notes,
+  person: dead triggers, evidence files that are gone, conflicts, candidates), as problems with a hint each or
+  as notes (evidence that only changed is a note),
   and exits 1 on a problem; a project that did not opt in is told so and nothing is created for it. The
   `review` skill shows its summary before opening the UI.
 - `deltadictum ui` serves the review UI for one project on a loopback port, until interrupted: queues

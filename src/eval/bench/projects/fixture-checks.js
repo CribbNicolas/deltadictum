@@ -5,9 +5,9 @@ import { execFile } from 'node:child_process';
 import { copyFile, readFile, rm } from 'node:fs/promises';
 import { join } from 'node:path';
 
-export const exec = (command, args, options = {}) => new Promise(resolve => execFile(command, args, { windowsHide: true, timeout: 300000, maxBuffer: 64 * 1024 * 1024, ...options },
+export const runFile = (command, args, options = {}) => new Promise(resolve => execFile(command, args, { windowsHide: true, timeout: 300000, maxBuffer: 64 * 1024 * 1024, ...options },
   (err, stdout, stderr) => resolve({ ok: !err, out: `${stdout ?? ''}\n${stderr ?? ''}` })));
-const git = (dir, ...args) => exec('git', ['-C', dir, ...args]).then(r => r.out);
+const git = (dir, ...args) => runFile('git', ['-C', dir, ...args]).then(r => r.out);
 
 export async function withHidden(from, to, fn) {
   await copyFile(from, to);

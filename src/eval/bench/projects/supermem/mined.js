@@ -6,7 +6,7 @@ import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { basename, dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { detail, exec, withHidden } from '../fixture-checks.js';
+import { detail, runFile, withHidden } from '../fixture-checks.js';
 
 const REPO = resolve(fileURLToPath(new URL('../../../../..', import.meta.url)));
 const HIDDEN = join(dirname(fileURLToPath(import.meta.url)), 'hidden');
@@ -28,7 +28,7 @@ async function runFixTest(dir, { fix, test, names, tries = 1, timeout = 300000 }
     for (let i = 0; i < tries && !Object.values(results).every(Boolean); i += 1) {
       // Without NODE_TEST_CONTEXT: a check run from inside node --test would make the child skip its files.
       const { NODE_TEST_CONTEXT, ...env } = process.env;
-      const run = await exec(process.execPath, args, { cwd: dir, timeout, env: { ...env, DD_MAINTENANCE: '0' } });
+      const run = await runFile(process.execPath, args, { cwd: dir, timeout, env: { ...env, DD_MAINTENANCE: '0' } });
       out = run.out;
       const text = out.replaceAll('\r', '');
       results = Object.fromEntries(names.map(name => [name, results[name] || new RegExp(`^\\s*✔ ${escape(name)} \\(`, 'm').test(text)]));
