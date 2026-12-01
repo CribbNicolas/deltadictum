@@ -89,7 +89,7 @@ test('without triggers, the footprint suggests them and the reply says so', asyn
   const file = write(root, 'b.json', proposal({ triggers: undefined, evidence: [{ type: 'observation', ref: 'f1' }] }));
   const { reply, stored } = await ingestInboxFile({ root, file, sessionId: 's1' });
   assert.match(reply, /suggested from this session/);
-  assert.deepEqual(stored.triggers[0], { on: ['edit'], paths: ['src/config.js'] });
+  assert.deepEqual(stored.triggers[0], { on: ['edit', 'write'], paths: ['src/config.js'] });
   assert.equal(stored.evidence[0].summary, 'Failed. parseConfig');
   assert.equal(stored.status, 'candidate');
   assert.equal(stored.review.accepted, undefined);
@@ -105,7 +105,7 @@ test('without triggers or a cited fix, the proposal is sent back with the sugges
   const file = write(root, 'u.json', proposal({ triggers: undefined, evidence: [{ type: 'file', path: 'README.md' }] }));
   const { reply, rejected } = await ingestInboxFile({ root, file, sessionId: 's1' });
   assert.deepEqual(rejected, ['triggers_required']);
-  assert.match(reply, /Suggested from this session's last fix: \[\{"on":\["edit"\],"paths":\["src\/config\.js"\]\}\]/);
+  assert.match(reply, /Suggested from this session's last fix: \[\{"on":\["edit","write"\],"paths":\["src\/config\.js"\]\}\]/);
 });
 
 test('rejections name their reasons and keep the file', async t => {
@@ -294,4 +294,21 @@ test('a batch name is kept on the candidate and on a request; an invalid one is 
   assert.ok(rejected.includes('invalid_batch'));
   const bad = await ingestInboxFile({ root, file: write(root, 'r.json', { request: 'archive', target: 'x', why: 'Replaced.', batch: '../x' }), sessionId: 's1' });
   assert.ok(bad.rejected.includes('invalid_batch'));
+});
+
+// New work not yet added is present in the repository (as compile and health judge it): a save about
+// files written in this session is not refused. In five projects' telemetry (2026-12) most dead_glob
+// rejections named a directory committed minutes or days later. An ignored file stays absent.
+test('a trigger over an untracked file or its symbol is live; one over an ignored file is dead', async t => {
+  const root = repo(t);
+  mkdirSync(join(root, 'tools'));
+  writeFileSync(join(root, 'tools', 'bench.js'), 'export function runBench() { return 1; }\n');
+  const { reply, stored } = await ingestInboxFile({ root, sessionId: 's1',
+    file: write(root, 'new.json', proposal({ topic: 'tools/bench', triggers: [{ on: ['edit'], paths: ['tools/**'], symbols: ['runBench'] }],
+      evidence: [{ type: 'file', path: 'tools/bench.js' }] })) });
+  assert.ok(stored, reply);
+  assert.equal(stored.status, 'active');
+  const ignored = await ingestInboxFile({ root, sessionId: 's1',
+    file: write(root, 'ignored.json', proposal({ topic: 'tools/modules', triggers: [{ on: ['edit'], paths: ['node_modules/**'] }] })) });
+  assert.deepEqual(ignored.rejected, ['dead_glob:node_modules/**']);
 });

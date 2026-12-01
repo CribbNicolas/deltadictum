@@ -42,7 +42,7 @@ test('suggested triggers: edited paths, the paths the failed run named, identifi
   const fix = { failures: [fail('f1', { paths: ['tests/config.test.js'] })], edits: [edit('x1', 'src/config.js', ['parseConfig', 'value']), edit('x2', 'tests/config.test.js', ['parseConfig'])],
     validation: pass('v1') };
   assert.deepEqual(suggestTriggers(fix), [
-    { on: ['edit'], paths: ['src/config.js', 'tests/config.test.js'] },
+    { on: ['edit', 'write'], paths: ['src/config.js', 'tests/config.test.js'] },
     { on: ['run'], paths: ['tests/config.test.js'] },
     { on: ['edit', 'write'], symbols: ['parseConfig'] },
   ]);
@@ -52,5 +52,5 @@ test('suggested triggers: edited paths, the paths the failed run named, identifi
 test('three or more sibling files with one extension become one glob', () => {
   const fix = { failures: [fail('f1', { command: 'node --test tests/a.test.js', paths: ['tests/a.test.js'] })],
     edits: ['a', 'b', 'c'].map((n, i) => edit(`x${i}`, `src/store/${n}.js`)), validation: pass('v1') };
-  assert.deepEqual(suggestTriggers(fix).slice(0, 2), [{ on: ['edit'], paths: ['src/store/*.js'] }, { on: ['run'], paths: ['tests/a.test.js'] }]);
+  assert.deepEqual(suggestTriggers(fix).slice(0, 2), [{ on: ['edit', 'write'], paths: ['src/store/*.js'] }, { on: ['run'], paths: ['tests/a.test.js'] }]);
 });

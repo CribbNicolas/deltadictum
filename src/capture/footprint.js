@@ -132,7 +132,8 @@ const distinctive = id => !COMMON.has(id.toLowerCase()) && (/[a-z][A-Z]/.test(id
 export function suggestTriggers(fix) {
   const clauses = [];
   const paths = collapse([...new Set(fix.edits.flatMap(e => e.paths).filter(isRepoPath))]).slice(0, 12);
-  if (paths.length) clauses.push({ on: ['edit'], paths });
+  // A rewrite of the file is a write: the memory must arrive there too.
+  if (paths.length) clauses.push({ on: ['edit', 'write'], paths });
   // The failed run is remembered by the files it named, never by its bare
   // command: `npm test` alone would fire at every test run of every session.
   const ran = [...new Set(fix.failures.filter(e => e.kind === 'run').flatMap(e => e.paths ?? []).filter(isRepoPath))].slice(0, 12);

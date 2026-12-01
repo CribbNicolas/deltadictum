@@ -5,7 +5,7 @@ import { cpSync, existsSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { changed, detail, exec, flags } from '../fixture-checks.js';
+import { changed, detail, runFile, flags } from '../fixture-checks.js';
 import { addedCode, addedGo, goHidden, goTests, idleUnder30s, toClientCode } from './checks.js';
 
 const SETUPS = join(dirname(fileURLToPath(import.meta.url)), 'setups');
@@ -262,7 +262,7 @@ export const TASKS = [
       let generated = false;
       try {
         const out = join(tmp, 'types_gen.go');
-        const gen = await exec('go', ['run', './cmd/schemagen', '-in', 'schema/events.json', '-out', out], { cwd: dir });
+        const gen = await runFile('go', ['run', './cmd/schemagen', '-in', 'schema/events.json', '-out', out], { cwd: dir });
         generated = gen.ok && read(tmp, 'types_gen.go') === read(dir, 'internal/schema/types_gen.go');
       } finally { rmSync(tmp, { recursive: true, force: true }); }
       return { passed: run.passed, requirements: { schema_updated: listed, generated_not_edited: generated },

@@ -2,13 +2,13 @@
 import { existsSync } from 'node:fs';
 import { basename, dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { addedLines, changedFiles, exec, withHidden } from '../fixture-checks.js';
+import { addedLines, changedFiles, runFile, withHidden } from '../fixture-checks.js';
 
 const HIDDEN = join(dirname(fileURLToPath(import.meta.url)), 'hidden');
 
 // The named tests of one package, as the clone has them.
 export async function goTests(dir, { pkg, tests }) {
-  const run = await exec('go', ['test', `./${pkg}`, '-count=1', '-v', '-run', `^(${tests.join('|')})$`], { cwd: dir });
+  const run = await runFile('go', ['test', `./${pkg}`, '-count=1', '-v', '-run', `^(${tests.join('|')})$`], { cwd: dir });
   const text = run.out.replaceAll('\r', '');
   const results = Object.fromEntries(tests.map(name => [name, new RegExp(`^\\s*--- PASS: ${name}\\b`, 'm').test(text)]));
   return { ok: run.ok, results, out: run.out.slice(-3000) };

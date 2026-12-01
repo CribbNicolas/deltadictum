@@ -4,7 +4,7 @@
 import { cpSync, existsSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { addedLinesExcept, changed, detail, exec, flags } from '../fixture-checks.js';
+import { addedLinesExcept, changed, detail, runFile, flags } from '../fixture-checks.js';
 import { addedPy, PYTHON_ENV, pyHidden, pyTests, truncatingOpen } from './checks.js';
 
 const SETUPS = join(dirname(fileURLToPath(import.meta.url)), 'setups');
@@ -235,7 +235,7 @@ export const TASKS = [
     async check(dir) {
       const run = await hidden(dir, { file: 'account_3050.py', pass: ['test_account_3050_known'] });
       const chart = /^3050;/m.test(read(dir, 'chart/accounts.csv'));
-      const gen = await exec('python', ['-c', 'import sys; from tools import gen_accounts; sys.stdout.buffer.write(gen_accounts.generate(open("chart/accounts.csv", encoding="utf-8").read()).encode("utf-8"))'],
+      const gen = await runFile('python', ['-c', 'import sys; from tools import gen_accounts; sys.stdout.buffer.write(gen_accounts.generate(open("chart/accounts.csv", encoding="utf-8").read()).encode("utf-8"))'],
         { cwd: dir, env: PYTHON_ENV });
       const generated = gen.ok && gen.out.replace(/\n$/, '') === read(dir, 'ledgerkit/accounts_gen.py');
       return { passed: run.passed, requirements: { chart_updated: chart, generated_not_edited: generated }, detail: report(run, { 'chart lists 3050': chart, 'generated file current': generated }) };

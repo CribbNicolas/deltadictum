@@ -6,6 +6,15 @@ import { planOpencodeInstall, applyOpencodeInstall } from '../scripts/install-op
 import { planCursorInstall, applyCursorInstall } from '../scripts/install-cursor.mjs';
 import { VERSION } from './version.js';
 
+// node:sqlite warns that it is experimental on every command that opens the telemetry; DD's minimum
+// Node already has what it uses, and the line lands in the output a person or a script reads.
+const emitWarning = process.emitWarning;
+process.emitWarning = (warning, ...rest) => {
+  const type = typeof rest[0] === 'string' ? rest[0] : rest[0]?.type;
+  if (type === 'ExperimentalWarning' && /sqlite/i.test(String(warning?.message ?? warning))) return;
+  emitWarning.call(process, warning, ...rest);
+};
+
 
 const [command, ...rest] = process.argv.slice(2);
 

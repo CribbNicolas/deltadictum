@@ -57,16 +57,20 @@ test('a project that never opted in is told so, and nothing is created for it', 
   assert.equal(existsSync(join(root, '.dd')), false);
 });
 
-test('a stale index, dead triggers, stale evidence and a stuck maintenance run are problems with hints', async t => {
+// An evidence file that changed is what every edited file does (most live memories in five projects,
+// 2026-12): a note. One that is gone can no longer be re-verified as it stands: a problem.
+test('a stale index, dead triggers, missing evidence and a stuck maintenance run are problems with hints', async t => {
   const root = await project(t, [memory('m1', { triggers: [{ on: ['edit'], paths: ['src/gone.js'] }],
-    evidence: [{ type: 'file', path: 'src/a.js', sha256: 'a'.repeat(64), summary: 'changed since' }] })]);
+    evidence: [{ type: 'file', path: 'src/a.js', sha256: 'a'.repeat(64), summary: 'changed since' }] }),
+  memory('m3', { evidence: [{ type: 'file', path: 'src/removed.js', sha256: 'b'.repeat(64), summary: 'removed since' }] })]);
   // Written after the compile: the manifest moved on, the index did not.
   await createMemoryFiles(join(root, '.dd')).commit({ put: [memory('m2')] });
   markMaintenance(root, 'started', { now: Date.now() - 3 * 60 * 60 * 1000 });
   const report = await doctorReport(root);
   assert.equal(report.ok, false);
-  assert.deepEqual(report.problems.map(p => p.code).sort(), ['dead_triggers', 'index_stale', 'maintenance_stuck', 'stale_evidence']);
-  assert.deepEqual([report.signals.dead_triggers, report.signals.stale_evidence], [1, 1]);
+  assert.deepEqual(report.problems.map(p => p.code).sort(), ['dead_triggers', 'evidence_missing', 'index_stale', 'maintenance_stuck']);
+  assert.deepEqual([report.signals.dead_triggers, report.signals.stale_evidence, report.signals.evidence_missing], [1, 2, 1]);
+  assert.ok(report.notes.some(note => note.code === 'stale_evidence'));
   for (const problem of report.problems) assert.ok(problem.hint.length > 20, problem.code);
 });
 

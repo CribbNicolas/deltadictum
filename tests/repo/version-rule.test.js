@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { isShipped, needsRelease } from '../../.github/scripts/version-rule.mjs';
 
-const FILES = ['src', '!src/eval', '.claude-plugin', 'docs/DD.md', 'docs/guide', 'skills', 'LICENSE', 'npm-shrinkwrap.json'];
+const FILES = ['src', '!src/eval', '.claude-plugin', 'docs/DD.md', 'docs/guide', 'skills', 'LICENSE'];
 
 test('a path ships when an entry of files covers it and no exclusion does', () => {
   assert.equal(isShipped('src/hooks/hook.cjs', FILES), true);
