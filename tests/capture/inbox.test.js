@@ -295,3 +295,20 @@ test('a batch name is kept on the candidate and on a request; an invalid one is 
   const bad = await ingestInboxFile({ root, file: write(root, 'r.json', { request: 'archive', target: 'x', why: 'Replaced.', batch: '../x' }), sessionId: 's1' });
   assert.ok(bad.rejected.includes('invalid_batch'));
 });
+
+// New work not yet added is present in the repository (as compile and health judge it): a save about
+// files written in this session is not refused. In five projects' telemetry (2026-12) most dead_glob
+// rejections named a directory committed minutes or days later. An ignored file stays absent.
+test('a trigger over an untracked file or its symbol is live; one over an ignored file is dead', async t => {
+  const root = repo(t);
+  mkdirSync(join(root, 'tools'));
+  writeFileSync(join(root, 'tools', 'bench.js'), 'export function runBench() { return 1; }\n');
+  const { reply, stored } = await ingestInboxFile({ root, sessionId: 's1',
+    file: write(root, 'new.json', proposal({ topic: 'tools/bench', triggers: [{ on: ['edit'], paths: ['tools/**'], symbols: ['runBench'] }],
+      evidence: [{ type: 'file', path: 'tools/bench.js' }] })) });
+  assert.ok(stored, reply);
+  assert.equal(stored.status, 'active');
+  const ignored = await ingestInboxFile({ root, sessionId: 's1',
+    file: write(root, 'ignored.json', proposal({ topic: 'tools/modules', triggers: [{ on: ['edit'], paths: ['node_modules/**'] }] })) });
+  assert.deepEqual(ignored.rejected, ['dead_glob:node_modules/**']);
+});

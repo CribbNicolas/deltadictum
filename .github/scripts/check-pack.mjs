@@ -15,7 +15,7 @@ const manifest = JSON.parse(readFileSync('package.json', 'utf8'));
 const errors = [];
 
 const skills = [...new Set([...files].filter(path => path.startsWith('skills/')).map(path => path.split('/')[1]))];
-const REQUIRED = ['package.json', 'LICENSE', 'README.md', 'npm-shrinkwrap.json',
+const REQUIRED = ['package.json', 'LICENSE', 'README.md',
   'hooks/hooks.json', 'hooks/run.cjs', '.claude-plugin/plugin.json', '.claude-plugin/marketplace.json',
   'adapters/opencode/index.js', 'adapters/opencode/frame.js', 'scripts/install-codex.mjs',
   'src/ui/public/review.html', 'docs/DD.md',
@@ -25,7 +25,9 @@ for (const skill of ['save', 'recall', 'review']) if (!skills.includes(skill)) e
 for (const skill of skills) if (!files.has(`skills/${skill}/SKILL.md`)) errors.push(`skills/${skill} has no SKILL.md`);
 
 const FORBIDDEN = [/^tests\//, /^\.dd\//, /^\.github\//, /^output\//, /^node_modules\//, /\.sqlite(-\w+)?$/, /(^|\/)\.env(\.|$)/,
-  /\.log$/];
+  /\.log$/,
+  // A published lockfile overrides the installer's own resolution; DD has no dependency to lock.
+  /^npm-shrinkwrap\.json$/, /^package-lock\.json$/];
 for (const path of files) if (FORBIDDEN.some(pattern => pattern.test(path))) errors.push(`must not be published: ${path}`);
 
 // npm rewrites a bin path it dislikes (a leading ./) and says so only in a warning.

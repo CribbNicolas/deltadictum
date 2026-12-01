@@ -260,7 +260,8 @@ async function ingest({ root, file, sessionId, now = new Date(), compile = compi
     reasons.push(...genericReasons(memory, { repoFiles: listing ? [...listing.all] : null, symbolExists: known ? name => known.has(name) : null }));
   }
   reasons.push(...checkReasons(memory.check));
-  const repoFiles = reasons.length ? null : listing?.tracked ?? null;
+  // Judged as compile and health judge them: against the files present, new work not yet added included.
+  const repoFiles = reasons.length || !listing ? null : [...listing.all];
   const found = repoFiles ? codeSymbols(root, [...new Set(triggers.flatMap(clause => clause.symbols ?? []))]) : null;
   const warnings = repoFiles ? triggerWarnings(memory, repoFiles, found ? symbol => found.has(symbol) : null) : [];
   for (const warning of warnings) if (warning.kind.startsWith('dead_')) reasons.push(`${warning.kind}:${warning.value}`);
