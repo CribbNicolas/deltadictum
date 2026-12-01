@@ -5,6 +5,11 @@ from 1.0 on, a change that breaks a memory, a setting or a command takes a major
 published to npm and released on GitHub when it reaches `main`, and CI refuses a version bump without a
 section here.
 
+## [1.1.4] - 2026-12-01
+
+- The plugin has an icon (`.claude-plugin/icon.svg`): the DeltaDictum mark in amber on a dark tile. Nothing
+  DD does changed.
+
 ## [1.1.3] - 2026-12-01
 
 - The plugin and marketplace manifests name the same author as the package, Nicolas Cribb. Nothing DD

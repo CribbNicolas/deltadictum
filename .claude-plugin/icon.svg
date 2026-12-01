@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-label="DeltaDictum">
+  <title>DeltaDictum icon: two Ds sharing a stem</title>
+  <!-- The mark of brand/DeltaDictum-mark.svg in the site's amber, on its own dark tile so it reads on any surface. -->
+  <rect width="128" height="128" rx="28" fill="#0b0d10"/>
+  <g fill="none" stroke="#e8b84a" stroke-width="12" stroke-linejoin="round">
+    <circle cx="64" cy="64" r="36"/>
+    <line x1="64" y1="28" x2="64" y2="100" stroke-linecap="square"/>
+  </g>
+</svg>
