@@ -66,9 +66,12 @@ jobs:
       - run: npm test
 
   # macOS is handled in code (src/engine/clause.cjs) but has never run on a Mac; this job
-  # reports how it fares without blocking a merge.
+  # reports how it fares without blocking a merge. It runs on pull requests only: called from
+  # publish.yml it held a release for as long as no macOS runner was free, and a job GitHub
+  # cancelled in the queue skipped the publication (1.1.2, 2026-12-01).
   macos:
     name: test (macos-latest, advisory)
+    if: github.event_name == 'pull_request'
     runs-on: macos-latest
     continue-on-error: true
     timeout-minutes: 20

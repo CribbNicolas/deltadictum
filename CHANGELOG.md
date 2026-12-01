@@ -5,6 +5,15 @@ from 1.0 on, a change that breaks a memory, a setting or a command takes a major
 published to npm and released on GitHub when it reaches `main`, and CI refuses a version bump without a
 section here.
 
+## [1.1.3] - 2026-12-01
+
+- The plugin and marketplace manifests name the same author as the package, Nicolas Cribb. Nothing DD
+  does changed.
+- Site: the Open Graph images keep their margins again. After the `satori` update a size no longer included
+  its padding, so the title ran off the right edge and the address at the foot fell outside the image.
+- Releases: the advisory macOS job runs on pull requests only. Called from the publish workflow it held a
+  release until a macOS runner was free, and a job cancelled in the queue skipped the publication of 1.1.2.
+
 ## [1.1.2] - 2026-12-01
 
 - Package metadata: more keywords, the license as its SPDX identifier (`PolyForm-Shield-1.0.0`; the terms
