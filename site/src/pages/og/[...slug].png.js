@@ -8,8 +8,9 @@ import { SITE } from '../../config.js';
 
 const font = weight => readFileSync(resolve(`node_modules/@fontsource/geist-sans/files/geist-sans-latin-${weight}-normal.woff`));
 const FONTS = [{ name: 'Geist', data: font(400), weight: 400 }, { name: 'Geist', data: font(700), weight: 700 }];
-// satori lays out flex boxes only: every element gets display flex.
-const h = (type, style, children) => ({ type, props: { style: { display: 'flex', ...style }, children } });
+// satori lays out flex boxes only: every element gets display flex. A size includes its padding and
+// border, said outright: satori 0.63 adds them to the size otherwise, and the title ran off the image.
+const h = (type, style, children) => ({ type, props: { style: { display: 'flex', boxSizing: 'border-box', ...style }, children } });
 
 export async function getStaticPaths() {
   const pages = await getCollection('docs');
