@@ -1,15 +1,24 @@
 {
   "name": "deltadictum",
-  "version": "1.1.1",
-  "description": "DeltaDictum (DD): the engineering knowledge your code does not show, delivered to coding agents at the action it applies to. Local, shared via git; a plugin for Claude Code, Codex and OpenCode, with Grok Build in preview.",
+  "version": "1.1.2",
+  "description": "DeltaDictum (DD): the engineering knowledge your code does not show, delivered to coding agents at the action it applies to. Local, shared via git; a plugin for Claude Code, Codex and OpenCode, with Grok Build and Cursor in preview.",
   "keywords": [
     "claude-code",
+    "claude-code-plugin",
+    "claude",
     "codex",
-    "grok",
     "opencode",
     "cursor",
+    "grok",
     "coding-agents",
-    "agent-memory"
+    "ai-agents",
+    "agent-memory",
+    "memory",
+    "context-engineering",
+    "llm",
+    "ai",
+    "hooks",
+    "developer-tools"
   ],
   "type": "module",
   "engines": {
@@ -46,7 +55,8 @@
     "scripts",
     "LICENSE"
   ],
-  "license": "SEE LICENSE IN LICENSE",
+  "license": "PolyForm-Shield-1.0.0",
+  "author": "Nicolas Cribb (https://github.com/CribbNicolas)",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/CribbNicolas/deltadictum.git"

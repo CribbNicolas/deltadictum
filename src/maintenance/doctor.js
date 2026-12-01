@@ -58,7 +58,7 @@ export async function doctorReport(root, { now = Date.now() } = {}) {
     return report;
   }
   if (!report.project.config.valid) problems.push(item('config_invalid', '.dd/config.json is not valid JSON; DD reads its defaults until it is fixed.'));
-  if (!report.git) notes.push(item('no_git', 'Not a git repository: dead triggers and stale evidence cannot be judged, and evidence files cannot be verified.'));
+  if (!report.git) notes.push(item('no_git', 'Not a git repository: dead triggers cannot be judged, and a save cannot verify that an evidence file belongs to the project.'));
 
   const all = await createMemoryFiles(paths.dd).list();
   const count = status => all.filter(memory => memory.status === status).length;
@@ -73,10 +73,11 @@ export async function doctorReport(root, { now = Date.now() } = {}) {
   report.maintenance = maintenanceInfo(root);
   const withSignal = signal => health.memories.filter(memory => memory.signals.some(s => s.signal === signal)).length;
   // Evidence that changed is the common state of a file under work; evidence that is gone needs a person.
+  // A memory counts once: under evidence_missing when a file is gone, under stale_evidence otherwise.
   const live = new Set(health.memories.map(memory => memory.id));
   const missing = all.filter(memory => live.has(memory.id)
     && memory.evidence.some(entry => entry.type === 'file' && entry.sha256 && !existsSync(join(root, entry.path)))).length;
-  report.signals = { dead_triggers: withSignal('dead_trigger'), stale_evidence: withSignal('stale_evidence'), evidence_missing: missing, hubs: withSignal('hub'),
+  report.signals = { dead_triggers: withSignal('dead_trigger'), stale_evidence: withSignal('stale_evidence') - missing, evidence_missing: missing, hubs: withSignal('hub'),
     suspected_false_alarms: withSignal('suspected_false_alarm'), conflicts: health.conflicts.length, candidates: health.queues.candidates.length,
     auto_accepted: health.queues.auto_accepted.length };
 
@@ -92,7 +93,7 @@ export async function doctorReport(root, { now = Date.now() } = {}) {
     notes.push(item('no_sessions_recorded', 'No session recorded yet: DD has not run in this project. If a Claude Code session already happened here, the plugin is not running: check that it is enabled and that `node` is on the PATH the hooks use.'));
   }
   if (!report.maintenance) notes.push(item('maintenance_never_ran', 'Maintenance has not run yet; a session start runs it once a day, `deltadictum maintain` runs it now.'));
-  if (report.signals.stale_evidence - missing > 0) notes.push(item('stale_evidence', `${plural(report.signals.stale_evidence - missing, 'memory')} whose evidence file changed since it was written: re-verify them in the review UI's Stale evidence queue when the claim still holds; deliveries carry a stale mark meanwhile.`));
+  if (report.signals.stale_evidence) notes.push(item('stale_evidence', `${plural(report.signals.stale_evidence, 'memory')} whose evidence file changed since it was written: re-verify them in the review UI's Stale evidence queue when the claim still holds; deliveries carry a stale mark meanwhile.`));
   if (report.signals.candidates) notes.push(item('candidates_waiting', `${plural(report.signals.candidates, 'candidate')} wait for review (/dd:review).`));
   if (report.signals.auto_accepted) notes.push(item('auto_accepted_waiting', `${plural(report.signals.auto_accepted, 'memory')} DD accepted on its own wait for a person to mark them reviewed.`));
 

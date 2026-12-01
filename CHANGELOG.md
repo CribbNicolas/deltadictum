@@ -5,6 +5,16 @@ from 1.0 on, a change that breaks a memory, a setting or a command takes a major
 published to npm and released on GitHub when it reaches `main`, and CI refuses a version bump without a
 section here.
 
+## [1.1.2] - 2026-12-01
+
+- Package metadata: more keywords, the license as its SPDX identifier (`PolyForm-Shield-1.0.0`; the terms
+  are unchanged, in `LICENSE`), an author, and Cursor named in the description.
+- `deltadictum doctor`: a memory counts once, under `evidence_missing` when an evidence file is gone and
+  under `stale_evidence` when it only changed; the note for a project without git no longer says stale
+  evidence cannot be judged there (it can).
+- The search for trigger symbols stops after 20 seconds and then judges no symbol dead, so a large tree
+  nobody ignored cannot hold a save or a session start.
+
 ## [1.1.1] - 2026-12-01
 
 - Saving: a trigger over files written but not yet added to git is live, and so is a symbol those files

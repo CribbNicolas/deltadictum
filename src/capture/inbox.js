@@ -54,7 +54,7 @@ function reject(name, reasons, hint = null) {
 function repositoryListing(root) {
   const tracked = repoFilesOf(root);
   if (!tracked) return null;
-  return { tracked, all: new Set([...tracked, ...(untrackedFilesOf(root) ?? [])]) };
+  return { all: new Set([...tracked, ...(untrackedFilesOf(root) ?? [])]) };
 }
 
 const EVIDENCE_FILE_MAX = 1024 * 1024;
