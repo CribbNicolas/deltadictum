@@ -69,9 +69,17 @@ test('a stale index, dead triggers, missing evidence and a stuck maintenance run
   const report = await doctorReport(root);
   assert.equal(report.ok, false);
   assert.deepEqual(report.problems.map(p => p.code).sort(), ['dead_triggers', 'evidence_missing', 'index_stale', 'maintenance_stuck']);
-  assert.deepEqual([report.signals.dead_triggers, report.signals.stale_evidence, report.signals.evidence_missing], [1, 2, 1]);
+  assert.deepEqual([report.signals.dead_triggers, report.signals.stale_evidence, report.signals.evidence_missing], [1, 1, 1]);
   assert.ok(report.notes.some(note => note.code === 'stale_evidence'));
   for (const problem of report.problems) assert.ok(problem.hint.length > 20, problem.code);
+});
+
+test('evidence that only changed is a note: the project stays ok', async t => {
+  const root = await project(t, [memory('m1', { evidence: [{ type: 'file', path: 'src/a.js', sha256: 'a'.repeat(64), summary: 'changed since' }] })]);
+  const report = await doctorReport(root);
+  assert.equal(report.ok, true, JSON.stringify(report.problems));
+  assert.deepEqual([report.signals.stale_evidence, report.signals.evidence_missing], [1, 0]);
+  assert.match(report.notes.find(note => note.code === 'stale_evidence').hint, /1 memory/);
 });
 
 test('no session recorded and a maintenance that never ran are notes, not problems', async t => {
@@ -87,6 +95,8 @@ test('deltadictum doctor prints the report and exits 1 on a problem', async t =>
   const healthy = spawnSync(process.execPath, [CLI, 'doctor'], { cwd: root, encoding: 'utf8' });
   assert.equal(healthy.status, 0, healthy.stderr);
   assert.equal(JSON.parse(healthy.stdout).ok, true);
+  // doctor opens the telemetry: Node's notice that node:sqlite is experimental stays out of the output.
+  assert.equal(healthy.stderr, '');
   const bare = mkdtempSync(join(tmpdir(), 'dd-doctor-cli-'));
   t.after(() => rmSync(bare, { recursive: true, force: true }));
   spawnSync('git', ['-C', bare, 'init', '-q']);

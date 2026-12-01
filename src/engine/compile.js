@@ -143,11 +143,14 @@ export function presentFilesOf(root) {
 // files are excluded: a memory names its own symbols. null when git cannot
 // answer, so no symbol is reported dead on a guess. With `rev`, the symbols
 // that commit's code holds.
+const GREP_TIMEOUT_MS = 20000;
 export function codeSymbols(root, symbols, rev = null) {
   if (!symbols.length) return new Set();
   try {
     const out = execFileSync('git', ['-C', root, 'grep', '-h', '-o', '-w', '-F', '-I', '-f', '-', ...(rev ? [rev] : ['--untracked']), '--', '.', ':(exclude).dd'],
-      { input: `${symbols.join('\n')}\n`, encoding: 'utf8', stdio: ['pipe', 'pipe', 'ignore'], windowsHide: true, maxBuffer: 256 * 1024 * 1024 });
+      { input: `${symbols.join('\n')}\n`, encoding: 'utf8', stdio: ['pipe', 'pipe', 'ignore'], windowsHide: true, maxBuffer: 256 * 1024 * 1024,
+        // Untracked files are read too: a tree nobody ignored must not hold a save or a session start.
+        timeout: GREP_TIMEOUT_MS });
     return new Set(out.split('\n').map(line => line.trim()).filter(Boolean));
   } catch (err) { return err.status === 1 ? new Set() : null; }
 }

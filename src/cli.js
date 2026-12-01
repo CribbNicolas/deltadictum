@@ -15,7 +15,6 @@ process.emitWarning = (warning, ...rest) => {
   emitWarning.call(process, warning, ...rest);
 };
 
-
 const [command, ...rest] = process.argv.slice(2);
 
 const USAGE = `DeltaDictum (DD) ${VERSION ?? ''}

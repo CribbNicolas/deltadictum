@@ -311,4 +311,9 @@ test('a trigger over an untracked file or its symbol is live; one over an ignore
   const ignored = await ingestInboxFile({ root, sessionId: 's1',
     file: write(root, 'ignored.json', proposal({ topic: 'tools/modules', triggers: [{ on: ['edit'], paths: ['node_modules/**'] }] })) });
   assert.deepEqual(ignored.rejected, ['dead_glob:node_modules/**']);
+  // A symbol found only in an ignored file is dead too.
+  writeFileSync(join(root, 'node_modules', 'y.js'), 'export function onlyIgnored() {}');
+  const symbol = await ingestInboxFile({ root, sessionId: 's1',
+    file: write(root, 'symbol.json', proposal({ topic: 'tools/symbol', triggers: [{ on: ['edit'], paths: ['src/config.js'], symbols: ['onlyIgnored'] }] })) });
+  assert.deepEqual(symbol.rejected, ['dead_symbol:onlyIgnored']);
 });
